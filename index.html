@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تحدي طالبات مدرسة المعرفة الثانوية - حرف من</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f8ff; text-align: center; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; }
+        input[type="text"] { padding: 10px; width: 80%; margin-bottom: 20px; border-radius: 5px; border: 1px solid #ddd; }
+        button { padding: 10px 20px; background-color: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #2980b9; }
+        .question { display: none; font-size: 18px; margin-bottom: 20px; font-weight: bold; }
+        .options button { display: block; width: 100%; margin: 10px 0; background-color: #ecf0f1; color: #2c3e50; }
+        .options button:hover { background-color: #bdc3c7; }
+        #feedback { margin-top: 20px; font-weight: bold; color: #e74c3c; }
+        #result { display: none; }
+        footer { margin-top: 30px; font-size: 14px; color: #7f8c8d; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>تحدي طالبات مدرسة المعرفة الثانوية</h1>
+    <div id="start-screen">
+        <p>مرحباً بكِ في تحدي حرف الجر <strong>(مِن)</strong></p>
+        <input type="text" id="studentName" placeholder="اكتبي اسمكِ هنا...">
+        <br>
+        <button onclick="startGame()">ابدئي التحدي</button>
+    </div>
+
+    <div id="game-screen" style="display:none;">
+        <div id="questionText" class="question"></div>
+        <div class="options" id="optionsBtns"></div>
+        <div id="feedback"></div>
+    </div>
+
+    <div id="result-screen" style="display:none;">
+        <h2 id="congratsMsg"></h2>
+        <p id="scoreSummary"></p>
+        <button onclick="location.reload()">إعادة التحدي</button>
+    </div>
+
+    <footer>إعداد: أ. سوزان كليب</footer>
+</div>
+
+<script>
+    let currentQuestion = 0;
+    let score = 0;
+    let studentName = "";
+
+    const questions = [
+        {
+            q: "سافرت القافلةُ مِن مدينةِ المنامةِ. (ما معنى 'من' هنا؟)",
+            options: ["مكان الابتداء", "بيان نوع الشيء", "تأكيد النفي"],
+            answer: 0,
+            hint: "تذكرِي أن 'من' هنا تدل على المكان الذي بدأت منه الحركة."
+        },
+        {
+            q: "هذا الثوبُ مصنوعٌ مِن حريرٍ. (ما معنى 'من' هنا؟)",
+            options: ["سبب الشيء", "بيان نوع الشيء", "زمان الابتداء"],
+            answer: 1,
+            hint: "'من' هنا توضح المادة أو الجنس الذي صنع منه الثوب."
+        },
+        {
+            q: "بكى الطفلُ مِن الخوفِ. (ما معنى 'من' هنا؟)",
+            options: ["التفصيل", "توضيح اسم نكرة", "سبب الشيء"],
+            answer: 2,
+            hint: "الخوف هو العلة أو السبب الذي أدى للبكاء."
+        }
+    ];
+
+    function startGame() {
+        studentName = document.getElementById('studentName').value;
+        if (!studentName) { alert("لطفاً، اكتبي اسمكِ أولاً"); return; }
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'block';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        document.getElementById('feedback').innerText = "";
+        let q = questions[currentQuestion];
+        let qDiv = document.getElementById('questionText');
+        qDiv.innerText = q.q;
+        qDiv.style.display = 'block';
+
+        let optionsDiv = document.getElementById('optionsBtns');
+        optionsDiv.innerHTML = "";
+        q.options.forEach((opt, index) => {
+            let btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(idx) {
+        if (idx === questions[currentQuestion].answer) {
+            score++;
+            nextQuestion();
+        } else {
+            document.getElementById('feedback').innerText = "إجابة خاطئة! " + questions[currentQuestion].hint;
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        let msg = "";
+        if (score === questions.length) msg = "مبدعة ومتميزة يا " + studentName + "!";
+        else if (score >= 1) msg = "أحسنتِ يا " + studentName + "، حاولي التركيز أكثر المرة القادمة.";
+        else msg = "لا بأس يا " + studentName + "، راجعي درس حروف الجر وحاولي مجدداً.";
+        
+        document.getElementById('congratsMsg').innerText = msg;
+        document.getElementById('scoreSummary').innerText = `لقد أجبتِ على ${score} من أصل ${questions.length} أسئلة بشكل صحيح.`;
+    }
+</script>
+</body>
+</html>
